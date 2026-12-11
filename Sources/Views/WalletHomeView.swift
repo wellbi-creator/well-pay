@@ -387,9 +387,3 @@ struct WalletHomeView: View {
         }
     }
 }
-
-private extension WalletDataStore {
-    func clearError() {
-        errorMessage = nil
-    }
-}
