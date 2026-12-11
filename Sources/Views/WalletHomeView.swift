@@ -8,19 +8,31 @@ struct WalletHomeView: View {
         ZStack {
             WellPayTheme.background.ignoresSafeArea()
             VStack(spacing: 0) {
-                ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 26) {
-                        header
-                        cardView
-                        paymentNotice
-                        activity
+                Group {
+                    switch selectedTab {
+                    case 1: cardsScreen
+                    case 2: historyScreen
+                    case 3: profileScreen
+                    default: homeScreen
                     }
-                    .padding(.horizontal, 22)
-                    .padding(.top, 18)
-                    .padding(.bottom, 24)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 tabBar
             }
+        }
+    }
+
+    private var homeScreen: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 26) {
+                header
+                cardView
+                paymentNotice
+                activity
+            }
+            .padding(.horizontal, 22)
+            .padding(.top, 18)
+            .padding(.bottom, 24)
         }
     }
 
@@ -30,13 +42,11 @@ struct WalletHomeView: View {
                 Text("WELL PAY")
                     .font(.system(size: 13, weight: .bold, design: .rounded))
                     .tracking(3)
-                Text("Добро пожаловать")
+                Text("Твой кошелёк")
                     .font(.system(size: 25, weight: .semibold))
             }
             Spacer()
-            Button {
-                selectedTab = 3
-            } label: {
+            Button { selectedTab = 3 } label: {
                 Image(systemName: "person.crop.circle")
                     .font(.system(size: 22))
                     .frame(width: 48, height: 48)
@@ -53,14 +63,14 @@ struct WalletHomeView: View {
                     .font(.system(size: 15, weight: .black, design: .rounded))
                     .tracking(2)
                 Spacer()
-                Image(systemName: "wave.3.right")
-                    .font(.title2)
+                Image(systemName: "wave.3.right").font(.title2)
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text("Основная карта")
-                    .font(.footnote)
-                    .foregroundStyle(.white.opacity(0.65))
-                Text("••••  ••••  ••••  4821")
+                Text("ДЕМО-КАРТА")
+                    .font(.system(size: 9, weight: .bold))
+                    .tracking(1.5)
+                    .foregroundStyle(.white.opacity(0.55))
+                Text("••••  ••••  ••••  ••••")
                     .font(.system(size: 20, weight: .medium, design: .rounded))
                     .tracking(1)
             }
@@ -69,7 +79,7 @@ struct WalletHomeView: View {
                     .font(.system(size: 11, weight: .bold))
                     .tracking(2)
                 Spacer()
-                Text("КАРТА НЕ ПОДКЛЮЧЕНА")
+                Text("НЕ ПОДКЛЮЧЕНА")
                     .font(.system(size: 8, weight: .bold))
                     .tracking(1)
                     .foregroundStyle(.white.opacity(0.6))
@@ -92,28 +102,24 @@ struct WalletHomeView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Image(systemName: "wave.3.right")
-                Text("Бесконтактная оплата")
-                    .fontWeight(.semibold)
+                Text("Бесконтактная оплата").fontWeight(.semibold)
                 Spacer()
-                Text("СКОРО")
+                Text("В РАЗРАБОТКЕ")
                     .font(.system(size: 9, weight: .bold))
                     .tracking(1)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 6)
                     .background(.white.opacity(0.1), in: Capsule())
             }
-            Text("Подключение оплаты появится после одобрения Apple и интеграции с банком-партнёром.")
+            Text("Настоящая оплата появится только после подключения банка-партнёра и получения разрешений Apple.")
                 .font(.footnote)
                 .foregroundStyle(WellPayTheme.muted)
-            Button {} label: {
-                Text("Оплата пока недоступна")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(15)
-                    .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 15))
-            }
-            .disabled(true)
-            .foregroundStyle(WellPayTheme.muted)
+            Label("Платёжная функция пока недоступна", systemImage: "lock.fill")
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity)
+                .padding(15)
+                .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 15))
+                .foregroundStyle(WellPayTheme.muted)
         }
         .padding(18)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22))
@@ -122,32 +128,84 @@ struct WalletHomeView: View {
 
     private var activity: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Text("Последние операции").font(.title3.weight(.semibold))
-                Spacer()
-                Text("Все").font(.footnote).foregroundStyle(WellPayTheme.muted)
-            }
-            VStack(spacing: 0) {
-                activityRow("Карта ещё не добавлена", subtitle: "Здесь появится история операций", icon: "clock")
-            }
-            .padding(.horizontal, 16)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20))
-            .overlay(RoundedRectangle(cornerRadius: 20).stroke(WellPayTheme.stroke))
+            Text("Последние операции").font(.title3.weight(.semibold))
+            emptyState(icon: "clock", title: "Пока нет операций", subtitle: "История появится после подключения банковского сервиса.")
         }
     }
 
-    private func activityRow(_ title: String, subtitle: String, icon: String) -> some View {
-        HStack(spacing: 13) {
-            Image(systemName: icon)
-                .frame(width: 42, height: 42)
-                .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 13))
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.subheadline.weight(.medium))
-                Text(subtitle).font(.caption).foregroundStyle(WellPayTheme.muted)
+    private var cardsScreen: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                screenTitle("Мои карты", subtitle: "Карты и способы оплаты")
+                cardView
+                emptyState(icon: "plus.circle", title: "Добавление карт скоро появится", subtitle: "Подключение будет проходить через безопасный сценарий банка. Мы не просим вводить полный номер карты или CVV в Well Pay.")
+            }
+            .padding(22)
+        }
+    }
+
+    private var historyScreen: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                screenTitle("История", subtitle: "Все операции в одном месте")
+                emptyState(icon: "clock.arrow.circlepath", title: "История пока пуста", subtitle: "Операции появятся здесь после подключения платёжного партнёра.")
+            }
+            .padding(22)
+        }
+    }
+
+    private var profileScreen: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            screenTitle("Профиль", subtitle: "Настройки аккаунта")
+            HStack(spacing: 14) {
+                Image(systemName: "person.fill")
+                    .font(.title2)
+                    .frame(width: 52, height: 52)
+                    .background(.white.opacity(0.08), in: Circle())
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Аккаунт Well Pay").font(.headline)
+                    Text("Вход выполнен по номеру телефона").font(.caption).foregroundStyle(WellPayTheme.muted)
+                }
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20))
+            Button(role: .destructive) {
+                Task { await auth.signOut() }
+            } label: {
+                Label("Выйти из аккаунта", systemImage: "rectangle.portrait.and.arrow.right")
+                    .frame(maxWidth: .infinity)
+                    .padding(17)
+                    .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
             }
             Spacer()
         }
-        .padding(.vertical, 14)
+        .padding(22)
+    }
+
+    private func screenTitle(_ title: String, subtitle: String) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(title).font(.system(size: 28, weight: .semibold))
+            Text(subtitle).font(.subheadline).foregroundStyle(WellPayTheme.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func emptyState(icon: String, title: String, subtitle: String) -> some View {
+        VStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 28))
+                .foregroundStyle(WellPayTheme.muted)
+            Text(title).font(.headline)
+            Text(subtitle)
+                .font(.footnote)
+                .foregroundStyle(WellPayTheme.muted)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(24)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(WellPayTheme.stroke))
     }
 
     private var tabBar: some View {
