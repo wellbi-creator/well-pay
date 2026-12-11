@@ -190,7 +190,7 @@ struct SignInView: View {
                 .foregroundStyle(.white)
                 .tint(WellPayTheme.accentLight)
                 .onChange(of: phone) { _, newValue in
-                    let digits = String(newValue.filter(\\.isNumber).prefix(10))
+                    let digits = String(newValue.filter(\.isNumber).prefix(10))
                     if digits != newValue { phone = digits }
                 }
         }
