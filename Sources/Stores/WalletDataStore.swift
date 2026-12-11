@@ -134,6 +134,28 @@ final class WalletDataStore {
         errorMessage = nil
     }
 
+    func removePaymentMethod(id: UUID) async {
+        guard let client = SupabaseService.client else {
+            errorMessage = "Не найдена конфигурация Supabase."
+            return
+        }
+
+        isLoading = true
+        errorMessage = nil
+        defer { isLoading = false }
+
+        do {
+            try await client
+                .from("payment_methods")
+                .delete()
+                .eq("id", value: id)
+                .execute()
+            paymentMethods.removeAll { $0.id == id }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
     func updateDisplayName(_ value: String) async {
         guard let client = SupabaseService.client else { return }
         let name = value.trimmingCharacters(in: .whitespacesAndNewlines)
