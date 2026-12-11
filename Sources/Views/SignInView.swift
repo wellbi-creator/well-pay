@@ -49,8 +49,7 @@ struct SignInView: View {
 
                         VStack(spacing: 13) {
                             if !isCodeStep {
-                                inputField("+7 900 000-00-00", text: $phone, symbol: "phone")
-                                    .keyboardType(.phonePad)
+                                phoneInputField
                                     .textContentType(.telephoneNumber)
                                 Text("Регистрация доступна только с российского мобильного номера (+7 9XX).")
                                     .font(.system(size: 11))
@@ -172,6 +171,33 @@ struct SignInView: View {
                 .offset(x: -150, y: 320)
         }
         .ignoresSafeArea()
+    }
+
+    private var phoneInputField: some View {
+        HStack(spacing: 13) {
+            Image(systemName: "phone")
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(WellPayTheme.accentLight)
+                .frame(width: 22)
+            Text("+7")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.white)
+            TextField("900 000-00-00", text: $phone)
+                .font(.system(size: 15))
+                .keyboardType(.numberPad)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .foregroundStyle(.white)
+                .tint(WellPayTheme.accentLight)
+                .onChange(of: phone) { _, newValue in
+                    let digits = String(newValue.filter(\\.isNumber).prefix(10))
+                    if digits != newValue { phone = digits }
+                }
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 56)
+        .background(.black.opacity(0.18), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(.white.opacity(0.10)))
     }
 
     private func inputField(_ title: String, text: Binding<String>, symbol: String) -> some View {
