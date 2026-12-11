@@ -136,7 +136,11 @@ final class WalletDataStore {
         }
     }
 
-    func clearError() {\n        errorMessage = nil\n    }\n\n    func updateDisplayName(_ value: String) async {
+    func clearError() {
+        errorMessage = nil
+    }
+
+    func updateDisplayName(_ value: String) async {
         guard let client = SupabaseService.client else { return }
         let name = value.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, name.count <= 80 else {
