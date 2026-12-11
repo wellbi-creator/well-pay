@@ -1,0 +1,4 @@
+project_id = "zuabaqvfudstieemrjoe"
+
+[functions.send-sms]
+verify_jwt = false
