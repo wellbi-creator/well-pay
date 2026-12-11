@@ -6,6 +6,8 @@ struct WalletHomeView: View {
     @State private var selectedTab = 0
     @State private var displayNameDraft = ""
     @State private var cardToRemove: WellPayPaymentMethod?
+    @State private var selectedTransaction: WellPayTransaction?
+    @State private var selectedHistoryFilter = "Все"
 
     var body: some View {
         ZStack {
@@ -26,6 +28,9 @@ struct WalletHomeView: View {
         .task {
             await data.load()
             displayNameDraft = data.profile?.displayName ?? ""
+        }
+        .sheet(item: $selectedTransaction) { transaction in
+            TransactionDetailView(transaction: transaction)
         }
         .confirmationDialog("Удалить карту?", isPresented: Binding(
             get: { cardToRemove != nil },
@@ -248,12 +253,46 @@ struct WalletHomeView: View {
     private var historyScreen: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                screenTitle("История", subtitle: "Последние операции по кошельку")
-                transactionSection(limit: 10)
+                screenTitle("История", subtitle: "Операции по кошельку")
+                Picker("Тип операции", selection: $selectedHistoryFilter) {
+                    Text("Все").tag("Все")
+                    Text("Входящие").tag("Входящие")
+                    Text("Исходящие").tag("Исходящие")
+                }
+                .pickerStyle(.segmented)
+
+                if filteredHistoryTransactions.isEmpty {
+                    emptyState(
+                        icon: "clock",
+                        title: "Операций пока нет",
+                        subtitle: selectedHistoryFilter == "Все"
+                            ? "История пополнений и платежей появится после подключения платёжного партнёра."
+                            : "Для этого фильтра операций пока нет."
+                    )
+                } else {
+                    VStack(alignment: .leading, spacing: 15) {
+                        Text("Операции")
+                            .font(.title3.weight(.semibold))
+                        ForEach(filteredHistoryTransactions) { transaction in
+                            transactionRow(transaction)
+                        }
+                    }
+                }
             }
             .padding(22)
         }
         .refreshable { await data.load() }
+    }
+
+    private var filteredHistoryTransactions: [WellPayTransaction] {
+        switch selectedHistoryFilter {
+        case "Входящие":
+            return data.transactions.filter { $0.direction == "incoming" }
+        case "Исходящие":
+            return data.transactions.filter { $0.direction == "outgoing" }
+        default:
+            return data.transactions
+        }
     }
 
     private func transactionSection(limit: Int) -> some View {
@@ -282,29 +321,40 @@ struct WalletHomeView: View {
     }
 
     private func transactionRow(_ transaction: WellPayTransaction) -> some View {
-        HStack(spacing: 13) {
-            Image(systemName: transaction.direction == "incoming" ? "arrow.down.left" : "arrow.up.right")
-                .font(.system(size: 15, weight: .semibold))
-                .frame(width: 42, height: 42)
-                .background(.white.opacity(0.08), in: Circle())
-            VStack(alignment: .leading, spacing: 4) {
-                Text(transaction.merchantName ?? transaction.description ?? categoryTitle(transaction.category))
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                Text(transaction.createdAt, format: .dateTime.day().month(.abbreviated).hour().minute())
-                    .font(.caption)
-                    .foregroundStyle(WellPayTheme.muted)
+        Button {
+            selectedTransaction = transaction
+        } label: {
+            HStack(spacing: 13) {
+                Image(systemName: transaction.direction == "incoming" ? "arrow.down.left" : "arrow.up.right")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(WellPayTheme.accentLight)
+                    .frame(width: 42, height: 42)
+                    .background(WellPayTheme.accent.opacity(0.14), in: Circle())
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(transaction.merchantName ?? transaction.description ?? categoryTitle(transaction.category))
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                    Text(transaction.createdAt, format: .dateTime.day().month(.abbreviated).hour().minute())
+                        .font(.caption)
+                        .foregroundStyle(WellPayTheme.muted)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 4) {
+                    Text("\(transaction.direction == "incoming" ? "+" : "−")\(transaction.formattedAmount)")
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                    Text(transaction.status == "posted" ? "Выполнено" : transaction.status == "pending" ? "В обработке" : transaction.status == "failed" ? "Отклонено" : transaction.status)
+                        .font(.caption2)
+                        .foregroundStyle(WellPayTheme.muted)
+                }
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(WellPayTheme.muted.opacity(0.7))
             }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 4) {
-                Text("\(transaction.direction == "incoming" ? "+" : "−")\(transaction.formattedAmount)")
-                    .font(.subheadline.weight(.semibold).monospacedDigit())
-                Text(transaction.status == "posted" ? "Выполнено" : transaction.status == "pending" ? "В обработке" : transaction.status == "failed" ? "Отклонено" : transaction.status)
-                    .font(.caption2)
-                    .foregroundStyle(WellPayTheme.muted)
-            }
+            .contentShape(Rectangle())
+            .padding(.vertical, 7)
         }
-        .padding(.vertical, 7)
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
     }
 
     private func categoryTitle(_ category: String) -> String {
@@ -430,5 +480,97 @@ struct WalletHomeView: View {
                 }
             }
         }
+    }
+}
+
+
+private struct TransactionDetailView: View {
+    let transaction: WellPayTransaction
+    @Environment(\.dismiss) private var dismiss
+
+    private var statusTitle: String {
+        switch transaction.status {
+        case "posted": return "Выполнено"
+        case "pending": return "В обработке"
+        case "failed": return "Отклонено"
+        case "reversed": return "Возвращено"
+        default: return transaction.status.capitalized
+        }
+    }
+
+    private var categoryTitle: String {
+        switch transaction.category {
+        case "payment": return "Оплата"
+        case "transfer": return "Перевод"
+        case "top_up": return "Пополнение"
+        case "refund": return "Возврат"
+        default: return transaction.category.capitalized
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 22) {
+                VStack(spacing: 10) {
+                    Image(systemName: transaction.direction == "incoming" ? "arrow.down.left" : "arrow.up.right")
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(WellPayTheme.accentLight)
+                        .frame(width: 58, height: 58)
+                        .background(WellPayTheme.accent.opacity(0.16), in: Circle())
+                    Text("\(transaction.direction == "incoming" ? "+" : "−")\(transaction.formattedAmount)")
+                        .font(.system(size: 32, weight: .bold, design: .rounded).monospacedDigit())
+                    Text(statusTitle)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(WellPayTheme.muted)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 12)
+
+                VStack(spacing: 0) {
+                    detailRow("Получатель / отправитель", value: transaction.merchantName ?? "Не указан")
+                    Divider().overlay(WellPayTheme.stroke)
+                    detailRow("Тип операции", value: categoryTitle)
+                    Divider().overlay(WellPayTheme.stroke)
+                    detailRow("Направление", value: transaction.direction == "incoming" ? "Входящая" : "Исходящая")
+                    Divider().overlay(WellPayTheme.stroke)
+                    detailRow("Дата и время", value: transaction.createdAt.formatted(date: .long, time: .shortened))
+                    if let description = transaction.description, !description.isEmpty {
+                        Divider().overlay(WellPayTheme.stroke)
+                        detailRow("Описание", value: description)
+                    }
+                    Divider().overlay(WellPayTheme.stroke)
+                    detailRow("ID операции", value: transaction.id.uuidString)
+                }
+                .padding(.horizontal, 16)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18))
+                Spacer(minLength: 0)
+            }
+            .padding(22)
+            .background(WellPayTheme.background.ignoresSafeArea())
+            .foregroundStyle(.white)
+            .navigationTitle("Детали операции")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Готово") { dismiss() }
+                        .foregroundStyle(WellPayTheme.accentLight)
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private func detailRow(_ title: String, value: String) -> some View {
+        HStack(alignment: .top, spacing: 16) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(WellPayTheme.muted)
+            Spacer(minLength: 8)
+            Text(value)
+                .font(.subheadline)
+                .multilineTextAlignment(.trailing)
+                .textSelection(.enabled)
+        }
+        .padding(.vertical, 13)
     }
 }
