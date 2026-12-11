@@ -5,6 +5,7 @@ struct WalletHomeView: View {
     @State private var data = WalletDataStore()
     @State private var selectedTab = 0
     @State private var displayNameDraft = ""
+    @State private var cardToRemove: WellPayPaymentMethod?
 
     var body: some View {
         ZStack {
@@ -25,6 +26,19 @@ struct WalletHomeView: View {
         .task {
             await data.load()
             displayNameDraft = data.profile?.displayName ?? ""
+        }
+        .confirmationDialog("Удалить карту?", isPresented: Binding(
+            get: { cardToRemove != nil },
+            set: { if !$0 { cardToRemove = nil } }
+        ), titleVisibility: .visible) {
+            Button("Удалить карту", role: .destructive) {
+                guard let card = cardToRemove else { return }
+                Task { await data.removePaymentMethod(id: card.id) }
+                cardToRemove = nil
+            }
+            Button("Отмена", role: .cancel) { cardToRemove = nil }
+        } message: {
+            Text("Карта будет удалена из Well Pay. Это не закрывает банковский счёт.")
         }
         .alert("Не удалось обновить данные", isPresented: Binding(
             get: { data.errorMessage != nil },
