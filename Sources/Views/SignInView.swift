@@ -5,8 +5,19 @@ struct SignInView: View {
     @State private var phone = ""
     @State private var code = ""
 
-    private var normalizedPhone: String {
-        phone.filter { $0.isNumber || $0 == "+" }
+    private var russianPhone: String? {
+        let digits = phone.filter(\.isNumber)
+        let nationalNumber: String
+        if digits.count == 10 {
+            nationalNumber = digits
+        } else if digits.count == 11, digits.first == "8" || digits.first == "7" {
+            nationalNumber = String(digits.dropFirst())
+        } else {
+            return nil
+        }
+
+        guard nationalNumber.count == 10, nationalNumber.first == "9" else { return nil }
+        return "+7" + nationalNumber
     }
 
     private var isCodeStep: Bool {
@@ -30,7 +41,7 @@ struct SignInView: View {
                                 .foregroundStyle(.white)
                             Text(isCodeStep
                                  ? "Мы отправили код подтверждения на номер\n\(auth.pendingPhone ?? "")"
-                                 : "Войди по номеру телефона — это займёт всего пару секунд.")
+                                 : "Войди по российскому номеру телефона — это займёт всего пару секунд.")
                                 .font(.system(size: 14))
                                 .foregroundStyle(WellPayTheme.muted)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -38,11 +49,16 @@ struct SignInView: View {
 
                         VStack(spacing: 13) {
                             if !isCodeStep {
-                                inputField("Номер телефона", text: $phone, symbol: "phone")
+                                inputField("+7 900 000-00-00", text: $phone, symbol: "phone")
                                     .keyboardType(.phonePad)
                                     .textContentType(.telephoneNumber)
-                                primaryButton("Продолжить", disabled: normalizedPhone.count < 8) {
-                                    Task { await auth.sendCode(to: normalizedPhone) }
+                                Text("Регистрация доступна только с российского мобильного номера (+7 9XX).")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(WellPayTheme.muted)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                primaryButton("Продолжить", disabled: russianPhone == nil) {
+                                    guard let russianPhone else { return }
+                                    Task { await auth.sendCode(to: russianPhone) }
                                 }
                             } else {
                                 inputField("Код из SMS", text: $code, symbol: "lock")
