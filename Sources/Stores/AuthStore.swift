@@ -12,7 +12,7 @@ final class AuthStore {
 
     func restoreSession() async {
         guard let client = SupabaseService.client else {
-            message = "Добавьте publishable key Supabase в конфигурацию приложения."
+            message = "Не удалось инициализировать подключение к Supabase. Проверьте конфигурацию приложения."
             return
         }
 
@@ -26,7 +26,7 @@ final class AuthStore {
 
     func sendCode(to phone: String) async {
         guard let client = SupabaseService.client else {
-            message = "Supabase ещё не настроен. Добавьте publishable key."
+            message = "Не удалось инициализировать Supabase. Проверьте конфигурацию приложения."
             return
         }
 
