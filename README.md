@@ -30,7 +30,7 @@ Project ref: `zuabaqvfudstieemrjoe`
 
 1. In Supabase Dashboard, open **Authentication → Providers → Phone** and enable phone authentication.
 2. Configure an SMS provider (for example Twilio or another supported provider) and its credentials in the dashboard.
-3. Add the project URL and publishable key to `Config/Secrets.xcconfig` (copy `Config/Secrets.example.xcconfig` first).
+3. Open `Config/WellPayConfig.plist` and replace `PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE` with the project's publishable key. This key is intended for public clients; never use a `service_role` or secret key.
 4. Never put a `service_role` key or secret key in the iOS app.
 
 ## Notes
