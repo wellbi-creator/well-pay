@@ -20,21 +20,25 @@ struct WellPayBrandMark: View {
             RoundedRectangle(cornerRadius: size * 0.29, style: .continuous)
                 .stroke(.white.opacity(0.20), lineWidth: 0.8)
 
-            WaverMark()
+            WellPayLetterW()
                 .stroke(
                     LinearGradient(
                         colors: [
-                            Color(red: 0.91, green: 0.85, blue: 1.0),
-                            Color(red: 0.68, green: 0.49, blue: 1.0),
-                            Color(red: 0.43, green: 0.25, blue: 0.98)
+                            Color(red: 0.94, green: 0.90, blue: 1.0),
+                            Color(red: 0.70, green: 0.52, blue: 1.0),
+                            Color(red: 0.45, green: 0.28, blue: 0.98)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     ),
-                    style: StrokeStyle(lineWidth: size * 0.105, lineCap: .round, lineJoin: .round)
+                    style: StrokeStyle(
+                        lineWidth: size * 0.105,
+                        lineCap: .round,
+                        lineJoin: .round
+                    )
                 )
                 .padding(size * 0.19)
-                .shadow(color: WellPayTheme.accent.opacity(0.65), radius: size * 0.12)
+                .shadow(color: WellPayTheme.accent.opacity(0.55), radius: size * 0.10)
         }
         .frame(width: size, height: size)
         .shadow(color: WellPayTheme.accent.opacity(0.20), radius: size * 0.22, y: size * 0.08)
@@ -42,20 +46,14 @@ struct WellPayBrandMark: View {
     }
 }
 
-private struct WaverMark: Shape {
+private struct WellPayLetterW: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY + rect.height * 0.24))
-        path.addCurve(
-            to: CGPoint(x: rect.midX, y: rect.maxY - rect.height * 0.18),
-            control1: CGPoint(x: rect.width * 0.22, y: rect.minY + rect.height * 0.24),
-            control2: CGPoint(x: rect.width * 0.30, y: rect.maxY)
-        )
-        path.addCurve(
-            to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.24),
-            control1: CGPoint(x: rect.width * 0.70, y: rect.maxY),
-            control2: CGPoint(x: rect.width * 0.78, y: rect.minY + rect.height * 0.24)
-        )
+        path.move(to: CGPoint(x: rect.width * 0.08, y: rect.height * 0.18))
+        path.addLine(to: CGPoint(x: rect.width * 0.28, y: rect.height * 0.82))
+        path.addLine(to: CGPoint(x: rect.width * 0.50, y: rect.height * 0.42))
+        path.addLine(to: CGPoint(x: rect.width * 0.72, y: rect.height * 0.82))
+        path.addLine(to: CGPoint(x: rect.width * 0.92, y: rect.height * 0.18))
         return path
     }
 }
