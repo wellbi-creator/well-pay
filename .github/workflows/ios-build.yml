@@ -16,7 +16,11 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Generate app icon\n        run: swift scripts/generate-app-icon.swift\n\n      - name: Generate Xcode project\n        run: xcodegen generate
+      - name: Generate app icon
+        run: swift scripts/generate-app-icon.swift
+
+      - name: Generate Xcode project
+        run: xcodegen generate
 
       - name: Build for iOS Simulator
         run: |
@@ -39,7 +43,11 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Generate app icon\n        run: swift scripts/generate-app-icon.swift\n\n      - name: Generate Xcode project\n        run: xcodegen generate
+      - name: Generate app icon
+        run: swift scripts/generate-app-icon.swift
+
+      - name: Generate Xcode project
+        run: xcodegen generate
 
       - name: Archive for physical iPhone (unsigned)
         run: |
