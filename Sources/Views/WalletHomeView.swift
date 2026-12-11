@@ -72,13 +72,16 @@ struct WalletHomeView: View {
 
     private var header: some View {
         HStack {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("WELL PAY")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .tracking(3)
-                    .foregroundStyle(LinearGradient(colors: [WellPayTheme.accentLight, .white], startPoint: .leading, endPoint: .trailing))
-                Text(greeting)
-                    .font(.system(size: 25, weight: .semibold))
+            HStack(spacing: 11) {
+                WellPayBrandMark(size: 39)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("WELL PAY")
+                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .tracking(2.5)
+                        .foregroundStyle(LinearGradient(colors: [WellPayTheme.accentLight, .white], startPoint: .leading, endPoint: .trailing))
+                    Text(greeting)
+                        .font(.system(size: 23, weight: .semibold))
+                }
             }
             Spacer()
             Button { selectedTab = 3 } label: {
