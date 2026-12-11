@@ -71,6 +71,7 @@ struct WalletHomeView: View {
                 Text("WELL PAY")
                     .font(.system(size: 13, weight: .bold, design: .rounded))
                     .tracking(3)
+                    .foregroundStyle(LinearGradient(colors: [WellPayTheme.accentLight, .white], startPoint: .leading, endPoint: .trailing))
                 Text(greeting)
                     .font(.system(size: 25, weight: .semibold))
             }
@@ -124,15 +125,15 @@ struct WalletHomeView: View {
         .background {
             RoundedRectangle(cornerRadius: 27)
                 .fill(LinearGradient(
-                    colors: [Color(red: 0.22, green: 0.25, blue: 0.32), Color(red: 0.075, green: 0.085, blue: 0.12)],
+                    colors: [Color(red: 0.22, green: 0.17, blue: 0.38), Color(red: 0.075, green: 0.085, blue: 0.14)],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 ))
                 .overlay(alignment: .topTrailing) {
-                    Circle().fill(.white.opacity(0.08)).frame(width: 170).blur(radius: 25).offset(x: 45, y: -70)
+                    Circle().fill(WellPayTheme.accentGlow).frame(width: 190).blur(radius: 28).offset(x: 45, y: -70)
                 }
         }
-        .overlay(RoundedRectangle(cornerRadius: 27).stroke(.white.opacity(0.18)))
+        .overlay(RoundedRectangle(cornerRadius: 27).stroke(LinearGradient(colors: [WellPayTheme.accentLight.opacity(0.42), .white.opacity(0.10)], startPoint: .topLeading, endPoint: .bottomTrailing)))
         .shadow(color: .black.opacity(0.3), radius: 22, y: 12)
     }
 
@@ -160,7 +161,7 @@ struct WalletHomeView: View {
     private func actionButton(_ icon: String, title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 10) {
-                Image(systemName: icon).font(.system(size: 20))
+                Image(systemName: icon).font(.system(size: 20)).foregroundStyle(WellPayTheme.accentLight)
                 Text(title).font(.system(size: 11, weight: .medium))
             }
             .foregroundStyle(.white.opacity(0.88))
@@ -201,7 +202,8 @@ struct WalletHomeView: View {
             Image(systemName: "creditcard.fill")
                 .font(.title3)
                 .frame(width: 48, height: 48)
-                .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
+                .background(WellPayTheme.accent.opacity(0.15), in: RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(WellPayTheme.accent.opacity(0.2)))
             VStack(alignment: .leading, spacing: 5) {
                 Text(method.brand?.uppercased() ?? method.provider.uppercased())
                     .font(.headline)
@@ -350,7 +352,7 @@ struct WalletHomeView: View {
                         .fontWeight(.semibold)
                         .frame(maxWidth: .infinity)
                         .padding(15)
-                        .background(.white.opacity(0.13), in: RoundedRectangle(cornerRadius: 14))
+                        .background(LinearGradient(colors: [WellPayTheme.accent, WellPayTheme.accent.opacity(0.72)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 14))
                 }
                 .disabled(displayNameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || data.isLoading)
             }
@@ -419,6 +421,14 @@ struct WalletHomeView: View {
                 Text(title).font(.system(size: 10, weight: .medium))
             }
             .foregroundStyle(selectedTab == index ? .white : WellPayTheme.muted)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background {
+                if selectedTab == index {
+                    Capsule().fill(WellPayTheme.accent.opacity(0.22))
+                        .overlay(Capsule().stroke(WellPayTheme.accent.opacity(0.28)))
+                }
+            }
         }
     }
 }
