@@ -1,0 +1,34 @@
+name: WellPay
+options:
+  bundleIdPrefix: com.wellbi
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: en
+packages:
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    exactVersion: 2.55.8
+targets:
+  WellPay:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    resources:
+      - path: Config/WellPayConfig.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wellbi.wellpay
+        PRODUCT_NAME: Well Pay
+        INFOPLIST_KEY_CFBundleDisplayName: Well Pay
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        SWIFT_VERSION: 5.0
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+      configs:
+        Debug:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+    dependencies:
+      - package: Supabase
+        product: Supabase
