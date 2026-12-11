@@ -205,16 +205,37 @@ struct WalletHomeView: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text(method.brand?.uppercased() ?? method.provider.uppercased())
                     .font(.headline)
-                Text("•••• \(method.last4)")
+                Text("•••• \\(method.last4)")
                     .font(.subheadline)
                     .foregroundStyle(WellPayTheme.muted)
+                if let month = method.expMonth, let year = method.expYear {
+                    Text(String(format: "Действует до %02d/%02d", month, year % 100))
+                        .font(.caption2)
+                        .foregroundStyle(WellPayTheme.muted)
+                }
             }
             Spacer()
-            if method.isDefault {
-                Text("ОСНОВНАЯ")
-                    .font(.system(size: 9, weight: .bold))
-                    .tracking(1)
-                    .foregroundStyle(.white.opacity(0.7))
+            VStack(alignment: .trailing, spacing: 8) {
+                if method.isDefault {
+                    Text("ОСНОВНАЯ")
+                        .font(.system(size: 9, weight: .bold))
+                        .tracking(1)
+                        .foregroundStyle(.white.opacity(0.7))
+                }
+                Menu {
+                    Button(role: .destructive) {
+                        cardToRemove = method
+                    } label: {
+                        Label("Удалить карту", systemImage: "trash")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(WellPayTheme.muted)
+                        .frame(width: 34, height: 34)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Действия с картой")
             }
         }
         .padding(16)
