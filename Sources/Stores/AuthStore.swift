@@ -59,6 +59,11 @@ final class AuthStore {
         }
     }
 
+    func clearPendingPhone() {
+        pendingPhone = nil
+        message = nil
+    }
+
     func signOut() async {
         guard let client = SupabaseService.client else { return }
         do {
