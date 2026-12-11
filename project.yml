@@ -15,7 +15,7 @@ targets:
     sources:
       - path: Sources
     resources:
-      - path: Config/WellPayConfig.plist
+      - path: Assets.xcassets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.wellbi.wellpay
@@ -23,6 +23,7 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Well Pay
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_VERSION: 5.0
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
