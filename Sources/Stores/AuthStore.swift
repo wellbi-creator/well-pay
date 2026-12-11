@@ -12,7 +12,7 @@ final class AuthStore {
 
     func restoreSession() async {
         guard let client = SupabaseService.client else {
-            message = "Добавьте publishable key Supabase в конфигурацию приложения."
+            message = "Не удалось инициализировать подключение к Supabase. Проверьте конфигурацию приложения."
             return
         }
 
@@ -25,8 +25,14 @@ final class AuthStore {
     }
 
     func sendCode(to phone: String) async {
+        let digits = phone.filter(\.isNumber)
+        guard phone.hasPrefix("+7"), digits.count == 11, digits.dropFirst().first == "9" else {
+            message = "Введите российский мобильный номер в формате +7 9XX XXX-XX-XX."
+            return
+        }
+
         guard let client = SupabaseService.client else {
-            message = "Supabase ещё не настроен. Добавьте publishable key."
+            message = "Не удалось инициализировать Supabase. Проверьте конфигурацию приложения."
             return
         }
 
