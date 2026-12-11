@@ -64,17 +64,11 @@ context.drawRadialGradient(
 context.restoreGState()
 
 let mark = CGMutablePath()
-mark.move(to: CGPoint(x: 205, y: 610))
-mark.addCurve(
-    to: CGPoint(x: 512, y: 370),
-    control1: CGPoint(x: 335, y: 620),
-    control2: CGPoint(x: 390, y: 300)
-)
-mark.addCurve(
-    to: CGPoint(x: 819, y: 610),
-    control1: CGPoint(x: 634, y: 300),
-    control2: CGPoint(x: 690, y: 620)
-)
+mark.move(to: CGPoint(x: 205, y: 690))
+mark.addLine(to: CGPoint(x: 350, y: 330))
+mark.addLine(to: CGPoint(x: 512, y: 575))
+mark.addLine(to: CGPoint(x: 674, y: 330))
+mark.addLine(to: CGPoint(x: 819, y: 690))
 
 context.saveGState()
 context.addPath(mark)
