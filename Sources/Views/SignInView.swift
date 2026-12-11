@@ -5,101 +5,211 @@ struct SignInView: View {
     @State private var phone = ""
     @State private var code = ""
 
-    var body: some View {
-        ZStack {
-            WellPayTheme.background.ignoresSafeArea()
-            Circle()
-                .fill(.white.opacity(0.07))
-                .frame(width: 300, height: 300)
-                .blur(radius: 90)
-                .offset(x: 130, y: -300)
-
-            VStack(alignment: .leading, spacing: 28) {
-                Spacer()
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("WELL")
-                        .font(.system(size: 17, weight: .semibold, design: .rounded))
-                        .tracking(7)
-                        .foregroundStyle(WellPayTheme.muted)
-                    Text("PAY")
-                        .font(.system(size: 54, weight: .bold, design: .rounded))
-                        .tracking(3)
-                    Text("Твой кошелёк. Твой контроль.")
-                        .font(.system(size: 16))
-                        .foregroundStyle(WellPayTheme.muted)
-                }
-
-                VStack(spacing: 14) {
-                    if auth.pendingPhone == nil {
-                        inputField("Номер телефона", text: $phone, symbol: "phone")
-                            .keyboardType(.phonePad)
-                        Button {
-                            Task { await auth.sendCode(to: normalizedPhone) }
-                        } label: {
-                            actionLabel("Продолжить")
-                        }
-                        .disabled(normalizedPhone.count < 8 || auth.isLoading)
-                    } else {
-                        inputField("Код из SMS", text: $code, symbol: "lock")
-                            .keyboardType(.numberPad)
-                        Button {
-                            Task { await auth.verifyCode(code) }
-                        } label: {
-                            actionLabel("Подтвердить")
-                        }
-                        .disabled(code.count < 4 || auth.isLoading)
-                        Button("Изменить номер") {
-                            auth.clearPendingPhone()
-                            code = ""
-                        }
-                        .font(.footnote)
-                        .foregroundStyle(WellPayTheme.muted)
-                    }
-                }
-
-                if let message = auth.message {
-                    Text(message)
-                        .font(.footnote)
-                        .foregroundStyle(WellPayTheme.muted)
-                }
-
-                Text("Продолжая, вы подтверждаете согласие с условиями использования и политикой конфиденциальности.")
-                    .font(.system(size: 11))
-                    .foregroundStyle(WellPayTheme.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Spacer()
-                Spacer()
-            }
-            .padding(.horizontal, 26)
-        }
-    }
-
     private var normalizedPhone: String {
         phone.filter { $0.isNumber || $0 == "+" }
     }
 
-    private func inputField(_ title: String, text: Binding<String>, symbol: String) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol).foregroundStyle(WellPayTheme.muted)
-            TextField(title, text: text)
-                .textInputAutocapitalization(.never)
-                .foregroundStyle(.white)
-        }
-        .padding(18)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(WellPayTheme.stroke))
+    private var isCodeStep: Bool {
+        auth.pendingPhone != nil
     }
 
-    private func actionLabel(_ title: String) -> some View {
-        HStack {
-            Text(title).fontWeight(.semibold)
-            Spacer()
-            Image(systemName: "arrow.right")
+    var body: some View {
+        ZStack {
+            background
+
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 30) {
+                    Spacer(minLength: 42)
+
+                    WellPayBrandLockup(markSize: 78)
+
+                    VStack(alignment: .leading, spacing: 22) {
+                        VStack(alignment: .leading, spacing: 7) {
+                            Text(isCodeStep ? "Проверь свой номер" : "Добро пожаловать")
+                                .font(.system(size: 27, weight: .semibold, design: .rounded))
+                                .foregroundStyle(.white)
+                            Text(isCodeStep
+                                 ? "Мы отправили код подтверждения на номер\n\(auth.pendingPhone ?? "")"
+                                 : "Войди по номеру телефона — это займёт всего пару секунд.")
+                                .font(.system(size: 14))
+                                .foregroundStyle(WellPayTheme.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        VStack(spacing: 13) {
+                            if !isCodeStep {
+                                inputField("Номер телефона", text: $phone, symbol: "phone")
+                                    .keyboardType(.phonePad)
+                                    .textContentType(.telephoneNumber)
+                                primaryButton("Продолжить", disabled: normalizedPhone.count < 8) {
+                                    Task { await auth.sendCode(to: normalizedPhone) }
+                                }
+                            } else {
+                                inputField("Код из SMS", text: $code, symbol: "lock")
+                                    .keyboardType(.numberPad)
+                                    .textContentType(.oneTimeCode)
+                                primaryButton("Подтвердить", disabled: code.count < 4) {
+                                    Task { await auth.verifyCode(code) }
+                                }
+                                Button {
+                                    auth.clearPendingPhone()
+                                    code = ""
+                                } label: {
+                                    HStack(spacing: 7) {
+                                        Image(systemName: "arrow.left")
+                                        Text("Изменить номер")
+                                    }
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundStyle(WellPayTheme.accentLight)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.top, 5)
+                                }
+                            }
+                        }
+
+                        if let message = auth.message {
+                            HStack(alignment: .top, spacing: 9) {
+                                Image(systemName: "info.circle.fill")
+                                    .foregroundStyle(WellPayTheme.accentLight)
+                                Text(message)
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(.white.opacity(0.78))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Spacer(minLength: 0)
+                            }
+                            .padding(13)
+                            .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 14))
+                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(WellPayTheme.stroke))
+                        }
+                    }
+                    .padding(22)
+                    .background {
+                        RoundedRectangle(cornerRadius: 27, style: .continuous)
+                            .fill(.ultraThinMaterial)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 27, style: .continuous)
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [.white.opacity(0.075), .white.opacity(0.015)],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    )
+                            }
+                    }
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 27, style: .continuous)
+                            .stroke(
+                                LinearGradient(
+                                    colors: [WellPayTheme.accentLight.opacity(0.35), .white.opacity(0.07)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 1
+                            )
+                    }
+                    .shadow(color: .black.opacity(0.28), radius: 28, y: 16)
+
+                    HStack(spacing: 7) {
+                        Image(systemName: "lock.shield")
+                            .foregroundStyle(WellPayTheme.accentLight)
+                        Text("Защищённый вход по SMS")
+                            .foregroundStyle(WellPayTheme.muted)
+                    }
+                    .font(.system(size: 11, weight: .medium))
+
+                    Text("Продолжая, вы соглашаетесь с условиями использования и политикой конфиденциальности.")
+                        .font(.system(size: 10))
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(WellPayTheme.muted.opacity(0.75))
+                        .padding(.horizontal, 18)
+                        .padding(.bottom, 30)
+                }
+                .padding(.horizontal, 22)
+                .frame(maxWidth: 520)
+                .frame(maxWidth: .infinity)
+            }
         }
-        .foregroundStyle(.black)
-        .padding(18)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 18))
+        .preferredColorScheme(.dark)
+    }
+
+    private var background: some View {
+        ZStack {
+            LinearGradient(
+                colors: [
+                    Color(red: 0.035, green: 0.025, blue: 0.075),
+                    WellPayTheme.background,
+                    Color(red: 0.025, green: 0.035, blue: 0.065)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            Circle()
+                .fill(WellPayTheme.accent.opacity(0.23))
+                .frame(width: 260, height: 260)
+                .blur(radius: 100)
+                .offset(x: 145, y: -290)
+            Circle()
+                .fill(Color.blue.opacity(0.10))
+                .frame(width: 220, height: 220)
+                .blur(radius: 100)
+                .offset(x: -150, y: 320)
+        }
+        .ignoresSafeArea()
+    }
+
+    private func inputField(_ title: String, text: Binding<String>, symbol: String) -> some View {
+        HStack(spacing: 13) {
+            Image(systemName: symbol)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(WellPayTheme.accentLight)
+                .frame(width: 22)
+            TextField(title, text: text)
+                .font(.system(size: 15))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .foregroundStyle(.white)
+                .tint(WellPayTheme.accentLight)
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 56)
+        .background(.black.opacity(0.18), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(.white.opacity(0.10)))
+    }
+
+    private func primaryButton(
+        _ title: String,
+        disabled: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Spacer()
+                if auth.isLoading {
+                    ProgressView().tint(.white)
+                }
+                Text(auth.isLoading ? "Подождите..." : title)
+                    .font(.system(size: 15, weight: .semibold))
+                Spacer()
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 14, weight: .semibold))
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 18)
+            .frame(height: 56)
+            .background(
+                LinearGradient(
+                    colors: [WellPayTheme.accentLight, WellPayTheme.accent, Color(red: 0.36, green: 0.24, blue: 0.82)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                in: RoundedRectangle(cornerRadius: 16)
+            )
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(.white.opacity(0.20)))
+            .shadow(color: WellPayTheme.accent.opacity(0.32), radius: 15, y: 7)
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled || auth.isLoading)
+        .opacity(disabled ? 0.48 : 1)
     }
 }
