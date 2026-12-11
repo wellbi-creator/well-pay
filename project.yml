@@ -2,7 +2,7 @@ name: WellPay
 options:
   bundleIdPrefix: com.wellbi
   deploymentTarget:
-    iOS: "16.0"
+    iOS: "17.0"
   developmentLanguage: en
 packages:
   Supabase:
