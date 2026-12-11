@@ -25,6 +25,12 @@ final class AuthStore {
     }
 
     func sendCode(to phone: String) async {
+        let digits = phone.filter(\.isNumber)
+        guard phone.hasPrefix("+7"), digits.count == 11, digits.dropFirst().first == "9" else {
+            message = "Введите российский мобильный номер в формате +7 9XX XXX-XX-XX."
+            return
+        }
+
         guard let client = SupabaseService.client else {
             message = "Не удалось инициализировать Supabase. Проверьте конфигурацию приложения."
             return
