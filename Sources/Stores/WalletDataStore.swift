@@ -96,7 +96,7 @@ final class WalletDataStore {
         do {
             let user = try await client.auth.session.user
 
-            async let loadedProfile: WellPayProfile = client
+            profile = try await client
                 .from("profiles")
                 .select("id, display_name, preferred_currency")
                 .eq("id", value: user.id)
@@ -104,33 +104,27 @@ final class WalletDataStore {
                 .execute()
                 .value
 
-            async let loadedAccounts: [WellPayWalletAccount] = client
+            accounts = try await client
                 .from("wallet_accounts")
                 .select("id, currency, status")
                 .order("created_at", ascending: true)
                 .execute()
                 .value
 
-            async let loadedMethods: [WellPayPaymentMethod] = client
+            paymentMethods = try await client
                 .from("payment_methods")
                 .select("id, provider, brand, last4, exp_month, exp_year, is_default")
                 .order("created_at", ascending: false)
                 .execute()
                 .value
 
-            async let loadedTransactions: [WellPayTransaction] = client
+            transactions = try await client
                 .from("wallet_transactions")
                 .select("id, amount_minor, currency, direction, status, category, merchant_name, description, created_at")
                 .order("created_at", ascending: false)
                 .limit(10)
                 .execute()
                 .value
-
-            let values = try await (loadedProfile, loadedAccounts, loadedMethods, loadedTransactions)
-            profile = values.0
-            accounts = values.1
-            paymentMethods = values.2
-            transactions = values.3
         } catch {
             errorMessage = error.localizedDescription
         }
