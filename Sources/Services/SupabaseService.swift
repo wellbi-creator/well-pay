@@ -2,28 +2,19 @@ import Foundation
 import Supabase
 
 enum SupabaseService {
-    private static let config: [String: String] = {
-        guard
-            let url = Bundle.main.url(forResource: "WellPayConfig", withExtension: "plist"),
-            let data = try? Data(contentsOf: url),
-            let values = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: String]
-        else {
-            return [:]
-        }
-        return values
-    }()
+    // Publishable keys are designed for use in client applications.
+    // Access to user data is still protected by Supabase Auth and RLS.
+    private static let supabaseURL = "https://zuabaqvfudstieemrjoe.supabase.co"
+    private static let publishableKey = "sb_publishable_9-rgeKMZZzV47djDPjDJBA_NsIv5pO7"
 
     static let client: SupabaseClient? = {
         guard
-            let urlString = config["SUPABASE_URL"],
-            let key = config["SUPABASE_PUBLISHABLE_KEY"],
-            let url = URL(string: urlString),
-            !key.isEmpty,
-            !key.contains("PASTE_YOUR")
+            let url = URL(string: supabaseURL),
+            !publishableKey.isEmpty
         else {
             return nil
         }
 
-        return SupabaseClient(supabaseURL: url, supabaseKey: key)
+        return SupabaseClient(supabaseURL: url, supabaseKey: publishableKey)
     }()
 }
